@@ -34,3 +34,15 @@ team-Nexora-Skcet/
 ├── ui/app.py           # Interactive Streamlit Red-Team Dashboard
 ├── .env.example        # Environment variable template
 └── requirements.txt    # Python dependencies
+
+flowchart LR
+    U[Trusted User Prompt] --> P[Privileged Planner]
+    P -->|Locks| M[CapabilityManifest]
+    E[Untrusted Email / Data] --> R[Quarantined Reader]
+    R -->|Tags| T[TAINTED_EXTERNAL]
+    M --> F{Egress Firewall & HITL}
+    T --> F
+    F -->|ALLOW| S[Sandboxed Tool Execution]
+    F -->|BLOCK| B[Blocked + Audit Log]
+    F -->|PAUSE| H[Human-in-the-Loop Approval]
+
