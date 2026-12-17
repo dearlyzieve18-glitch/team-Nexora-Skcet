@@ -80,3 +80,31 @@ def extract_json_text(response: Any) -> str:
             if part_text:
                 return str(part_text).strip()
     return "{}"
+
+import time
+import os
+
+FALLBACK_MODELS = [
+    os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+]
+
+def call_with_fallback(client, contents, config=None, retries_per_model=2):
+    last_err = None
+    for model_name in FALLBACK_MODELS:
+        for attempt in range(retries_per_model):
+            try:
+                return client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+            except Exception as e:
+                last_err = e
+                err_str = str(e)
+                if "503" in err_str or "UNAVAILABLE" in err_str or "RemoteProtocolError" in err_str:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise
+    raise last_err
